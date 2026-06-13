@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CareerIQ — AI Job Gap Analyzer</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-icon">🧠</span>
+      <span class="logo-text">Career<span class="accent">IQ</span></span>
+    </div>
+    <div class="tagline">Powered by Microsoft Foundry · Reasoning Agents Track · Agents League 2026</div>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>Know Exactly Where You Stand</h1>
+  <p>Paste a job description and your profile. CareerIQ reasons through 6 steps — including a Verifier agent — to deliver a precise gap analysis and personalized learning roadmap.</p>
+  <div class="steps-preview">
+    <div class="step-pill">① Parse JD</div><div class="arrow">→</div>
+    <div class="step-pill">② Gap Compare</div><div class="arrow">→</div>
+    <div class="step-pill">③ Foundry IQ</div><div class="arrow">→</div>
+    <div class="step-pill verified-pill">④ Verify ✓</div><div class="arrow">→</div>
+    <div class="step-pill">⑤ Strategy</div><div class="arrow">→</div>
+    <div class="step-pill">⑥ Action Plan</div>
+  </div>
+  <div class="safety-badge">🔒 Input validation · Injection detection · Synthetic data only · Responsible AI</div>
+</section>
+
+<main>
+  <div class="form-grid">
+    <div class="form-col">
+      <label for="jd">Job Description</label>
+      <textarea id="jd" placeholder="Paste the full job description here...">{{ sample_jd }}</textarea>
+    </div>
+    <div class="form-col">
+      <label for="profile">Your Profile <span class="synthetic-note">(use synthetic/anonymized data)</span></label>
+      <textarea id="profile" placeholder="Paste your skills, experience, and background here...">{{ sample_profile }}</textarea>
+    </div>
+  </div>
+
+  <div class="disclaimer-box">
+    ⚠️ <strong>Responsible AI Notice:</strong> CareerIQ uses AI to generate career guidance.
+    All analysis is advisory only and not a substitute for professional career counselling.
+    Do not include real PII — use anonymized or synthetic profiles for demo purposes.
+  </div>
+
+  <div class="actions">
+    <button id="analyzeBtn" onclick="runAnalysis()">
+      <span class="btn-icon">⚡</span> Analyze My Fit
+    </button>
+  </div>
+
+  <!-- PROGRESS -->
+  <div id="progress" class="progress hidden">
+    <div class="progress-header">🤔 Reasoning in progress...</div>
+    <div class="steps-track">
+      <div class="step-track-item" id="track1"><div class="step-dot" id="dot1"></div><span>① Parsing job requirements</span></div>
+      <div class="step-track-item" id="track2"><div class="step-dot" id="dot2"></div><span>② Comparing your skills vs requirements</span></div>
+      <div class="step-track-item" id="track3"><div class="step-dot" id="dot3"></div><span>③ Searching Foundry IQ knowledge base</span></div>
+      <div class="step-track-item verifier-track" id="track4"><div class="step-dot" id="dot4"></div><span>④ 🔍 Verifier Agent — checking groundedness</span></div>
+      <div class="step-track-item" id="track5"><div class="step-dot" id="dot5"></div><span>⑤ Formulating application strategy</span></div>
+      <div class="step-track-item" id="track6"><div class="step-dot" id="dot6"></div><span>⑥ Generating personalized action plan</span></div>
+    </div>
+  </div>
+
+  <!-- ERROR -->
+  <div id="error" class="error hidden">
+    <span>⚠️</span> <span id="errorMsg"></span>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results" class="results hidden">
+
+    <!-- Score row -->
+    <div class="score-row">
+      <div class="score-banner">
+        <div class="score-circle" id="scoreCircle">
+          <span id="scoreVal">0</span><span class="pct">%</span>
+        </div>
+        <div class="score-meta">
+          <div class="score-label">Match Score</div>
+          <div class="score-assessment" id="scoreAssessment"></div>
+        </div>
+      </div>
+      <div class="score-banner groundedness-banner">
+        <div class="score-circle groundedness-circle" id="groundCircle">
+          <span id="groundVal">0</span><span class="pct">%</span>
+        </div>
+        <div class="score-meta">
+          <div class="score-label">Groundedness</div>
+          <div class="score-assessment">Verifier Agent Score</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('report', this)">📋 Action Plan</button>
+      <button class="tab" onclick="showTab('gaps', this)">🎯 Gap Analysis</button>
+      <button class="tab" onclick="showTab('resources', this)">📚 Resources</button>
+      <button class="tab" onclick="showTab('verification', this)">🔍 Verification</button>
+      <button class="tab" onclick="showTab('strategy', this)">🚀 Strategy</button>
+      <button class="tab" onclick="showTab('telemetry', this)">📊 Telemetry</button>
+    </div>
+
+    <div id="tab-report" class="tab-content active"><div id="reportContent" class="report-text"></div></div>
+    <div id="tab-gaps" class="tab-content"><div id="gapsContent"></div></div>
+    <div id="tab-resources" class="tab-content"><div id="resourcesContent"></div></div>
+    <div id="tab-verification" class="tab-content"><div id="verificationContent"></div></div>
+    <div id="tab-strategy" class="tab-content"><div id="strategyContent"></div></div>
+    <div id="tab-telemetry" class="tab-content"><div id="telemetryContent"></div></div>
+  </div>
+</main>
+
+<footer>
+  <div>CareerIQ — Built for Microsoft Agents League Hackathon 2026 · Reasoning Agents Track</div>
+  <div>Microsoft Foundry · Foundry IQ · Azure AI Search · gpt-4.1-mini · Verifier Agent Pattern</div>
+  <div class="footer-disclaimer">⚠️ AI-generated guidance only. All demo data is entirely synthetic. Not professional career advice.</div>
+</footer>
+
+<script>
+const TOTAL_STEPS = 6;
+
+function showTab(name, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+function setStep(n) {
+  for (let i = 1; i <= TOTAL_STEPS; i++) {
+    const dot = document.getElementById('dot' + i);
+    const track = document.getElementById('track' + i);
+    if (!dot) continue;
+    if (i < n) { dot.className = 'step-dot done'; track.className = track.className.replace('active','') + ' done'; }
+    else if (i === n) { dot.className = 'step-dot active'; track.className = track.className.replace('done','') + ' active'; }
+    else { dot.className = 'step-dot'; track.className = track.className.replace('active','').replace('done',''); }
+  }
+}
+
+async function runAnalysis() {
+  const jd = document.getElementById('jd').value.trim();
+  const profile = document.getElementById('profile').value.trim();
+  if (!jd || !profile) { alert('Please fill in both fields.'); return; }
+
+  document.getElementById('results').classList.add('hidden');
+  document.getElementById('error').classList.add('hidden');
+  document.getElementById('progress').classList.remove('hidden');
+  document.getElementById('analyzeBtn').disabled = true;
+  document.getElementById('analyzeBtn').innerHTML = '⏳ Analyzing...';
+
+  let step = 1; setStep(1);
+  const timer = setInterval(() => { if (step < TOTAL_STEPS) { step++; setStep(step); } }, 7000);
+
+  try {
+    const resp = await fetch('/analyze', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({job_description: jd, candidate_profile: profile})
+    });
+    clearInterval(timer); setStep(TOTAL_STEPS);
+
+    const data = await resp.json();
+    if (data.error) {
+      document.getElementById('progress').classList.add('hidden');
+      document.getElementById('error').classList.remove('hidden');
+      document.getElementById('errorMsg').textContent = data.error;
+      return;
+    }
+    setTimeout(() => {
+      document.getElementById('progress').classList.add('hidden');
+      renderResults(data);
+      document.getElementById('results').classList.remove('hidden');
+      document.getElementById('results').scrollIntoView({behavior:'smooth'});
+    }, 600);
+  } catch (err) {
+    clearInterval(timer);
+    document.getElementById('progress').classList.add('hidden');
+    document.getElementById('error').classList.remove('hidden');
+    document.getElementById('errorMsg').textContent = 'Network error: ' + err.message;
+  } finally {
+    document.getElementById('analyzeBtn').disabled = false;
+    document.getElementById('analyzeBtn').innerHTML = '<span class="btn-icon">⚡</span> Analyze My Fit';
+  }
+}
+
+function renderResults(data) {
+  // Match score
+  const pct = data.match_percentage || 0;
+  document.getElementById('scoreVal').textContent = pct;
+  document.getElementById('scoreAssessment').textContent =
+    (data.overall_assessment||'moderate').charAt(0).toUpperCase() +
+    (data.overall_assessment||'moderate').slice(1) + ' match';
+  const sc = document.getElementById('scoreCircle');
+  sc.className = 'score-circle ' + (pct>=80?'strong':pct>=60?'good':pct>=40?'moderate':'weak');
+
+  // Groundedness score
+  const gs = data.groundedness_score || 0;
+  document.getElementById('groundVal').textContent = gs;
+  const gc = document.getElementById('groundCircle');
+  gc.className = 'score-circle groundedness-circle ' + (gs>=80?'strong':gs>=60?'good':'moderate');
+
+  // Report
+  const report = data.final_report || '';
+  document.getElementById('reportContent').innerHTML =
+    report.replace(/\n/g,'<br>')
+          .replace(/## (.+)/g,'<h3>$1</h3>')
+          .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+
+  // Gaps
+  const gaps = data.gap_analysis || {};
+  let gHtml = '';
+  if (gaps.matching_skills?.length) {
+    gHtml += `<div class="section-card green"><h3>✅ Matching Skills (${gaps.matching_skills.length})</h3>
+      <div class="tag-list">${gaps.matching_skills.map(s=>`<span class="tag green">${s}</span>`).join('')}</div></div>`;
+  }
+  if (gaps.critical_gaps?.length) {
+    gHtml += `<div class="section-card red"><h3>🎯 Skill Gaps</h3>`;
+    gaps.critical_gaps.forEach(g => {
+      const c = g.importance==='critical'?'red':g.importance==='major'?'amber':'blue';
+      gHtml += `<div class="gap-item"><span class="badge ${c}">${g.importance}</span>
+        <strong>${g.skill}</strong><p>${g.reason}</p></div>`;
+    });
+    gHtml += `</div>`;
+  }
+  document.getElementById('gapsContent').innerHTML = gHtml || '<p>No gap data.</p>';
+
+  // Resources
+  const res = data.learning_resources || {};
+  let rHtml = '';
+  if (res.resources?.length) {
+    res.resources.forEach(r => {
+      rHtml += `<div class="resource-card">
+        <div class="resource-header">
+          <span class="priority-badge">Priority ${r.priority}</span>
+          <strong>${r.skill}</strong>
+          <span class="time-badge">⏱ ${r.time_to_proficiency||'TBD'}</span>
+          ${r.quick_win?'<span class="quick-win">⚡ Quick Win</span>':''}
+          ${r.source_cited?`<span class="source-badge">📚 ${r.source_cited}</span>`:''}
+        </div>
+        <ul>${(r.resources||[]).map(lr=>`<li><strong>${lr.name}</strong> (${lr.type||''}, ${lr.duration||''})
+          ${lr.url?`— <a href="${lr.url}" target="_blank">${lr.url}</a>`:''}</li>`).join('')}</ul>
+      </div>`;
+    });
+    if (res.total_upskilling_time) {
+      rHtml += `<div class="total-time">📅 Total estimated upskilling: <strong>${res.total_upskilling_time}</strong></div>`;
+    }
+  } else if (res.raw) {
+    rHtml = `<div class="report-text">${res.raw.replace(/\n/g,'<br>')}</div>`;
+  }
+  document.getElementById('resourcesContent').innerHTML = rHtml || '<p>No resources data.</p>';
+
+  // Verification
+  const v = data.verification || {};
+  let vHtml = `<div class="section-card ${v.verified?'green':'amber'}">
+    <h3>${v.verified?'✅ Verified':'⚠️ Verification Flagged Issues'}</h3>
+    <p><strong>Groundedness Score:</strong> ${v.groundedness_score||0}%</p>
+    <p><strong>Verifier Notes:</strong> ${v.verifier_notes||'N/A'}</p>
+  </div>`;
+  if (v.issues_found?.length) {
+    vHtml += `<div class="section-card amber"><h3>⚠️ Issues Found</h3><ul>
+      ${v.issues_found.map(i=>`<li>${i}</li>`).join('')}</ul></div>`;
+  }
+  if (v.corrections?.length) {
+    vHtml += `<div class="section-card blue"><h3>🔧 Corrections Applied</h3><ul>
+      ${v.corrections.map(c=>`<li>${c}</li>`).join('')}</ul></div>`;
+  }
+  if (v.verified_resources?.length) {
+    vHtml += `<div class="section-card"><h3>📋 Resource Verification Status</h3>`;
+    v.verified_resources.forEach(r => {
+      const c = r.status==='verified'?'green':r.status==='corrected'?'amber':'red';
+      vHtml += `<div class="gap-item"><span class="badge ${c}">${r.status}</span>
+        <strong>${r.skill}</strong><p>${r.reason||''}</p></div>`;
+    });
+    vHtml += `</div>`;
+  }
+  document.getElementById('verificationContent').innerHTML = vHtml;
+
+  // Strategy
+  const s = data.strategy || {};
+  let sHtml = '';
+  if (s.ready_to_apply_in) {
+    sHtml += `<div class="section-card blue"><h3>⏰ Ready to Apply</h3>
+      <p class="big-text">${s.ready_to_apply_in}</p>
+      ${s.confidence_score?`<p>Confidence: ${s.confidence_score}%</p>`:''}
+    </div>`;
+  }
+  if (s.immediate_actions?.length) {
+    sHtml += `<div class="section-card"><h3>🎯 Immediate Actions</h3><ul>
+      ${s.immediate_actions.map(a=>`<li>${a}</li>`).join('')}</ul></div>`;
+  }
+  if (s.application_strategy) {
+    sHtml += `<div class="section-card"><h3>📝 Application Strategy</h3><p>${s.application_strategy}</p></div>`;
+  }
+  if (s.blocking_gaps?.length) {
+    sHtml += `<div class="section-card red"><h3>🚧 Blocking Gaps</h3>
+      <div class="tag-list">${s.blocking_gaps.map(g=>`<span class="tag red">${g}</span>`).join('')}</div></div>`;
+  }
+  if (s.responsible_ai_note) {
+    sHtml += `<div class="disclaimer-box">${s.responsible_ai_note}</div>`;
+  }
+  document.getElementById('strategyContent').innerHTML = sHtml || '<p>No strategy data.</p>';
+
+  // Telemetry
+  const tel = data.telemetry || {};
+  let tHtml = `<div class="section-card blue">
+    <h3>📊 Pipeline Performance</h3>
+    <p><strong>Total Duration:</strong> ${((tel.total_duration_ms||0)/1000).toFixed(1)}s</p>
+    <p><strong>Success Rate:</strong> ${((tel.success_rate||0)*100).toFixed(0)}%</p>
+  </div>
+  <div class="section-card"><h3>Step-by-Step Trace</h3>
+  <table class="tel-table"><tr><th>Step</th><th>Label</th><th>Duration</th><th>Status</th><th>Metadata</th></tr>`;
+  (tel.steps||[]).forEach(s => {
+    tHtml += `<tr>
+      <td>${s.step}</td>
+      <td>${s.label}</td>
+      <td>${s.duration_ms}ms</td>
+      <td>${s.success?'✅':'❌'}</td>
+      <td><small>${JSON.stringify(s.metadata||{})}</small></td>
+    </tr>`;
+  });
+  tHtml += `</table></div>`;
+  document.getElementById('telemetryContent').innerHTML = tHtml;
+}
+</script>
+</body>
+</html>
